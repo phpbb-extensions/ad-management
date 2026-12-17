@@ -31,11 +31,11 @@ class manager
 	/** @var \phpbb\db\driver\driver_interface */
 	protected $db;
 
-	/** @var \phpbb\user */
-	protected $user;
-
 	/** @var \phpbb\notification\manager */
 	protected $notification_manager;
+
+	/** @var \phpbb\user */
+	protected $user;
 
 	/** @var string */
 	protected $ads_table;
@@ -49,18 +49,18 @@ class manager
 	/**
 	 * Constructor
 	 *
-	 * @param    \phpbb\db\driver\driver_interface $db                 DB driver interface
-	 * @param    \phpbb\user                       $user               User object
-	 * @param    string                            $ads_table          Ads table
-	 * @param    string                            $ad_locations_table Ad locations table
-	 * @param    string                            $ad_group_table 	   Ad group table
-	 * @param    \phpbb\notification\manager|null $notification_manager Notification manager
+	 * @param \phpbb\db\driver\driver_interface $db                   DB driver interface
+	 * @param \phpbb\notification\manager       $notification_manager Notification manager
+	 * @param \phpbb\user                       $user                 User object
+	 * @param string                            $ads_table            Ads table
+	 * @param string                            $ad_locations_table   Ad locations table
+	 * @param string                            $ad_group_table 	     Ad group table
 	 */
-	public function __construct(\phpbb\db\driver\driver_interface $db, \phpbb\user $user, $ads_table, $ad_locations_table, $ad_group_table, \phpbb\notification\manager $notification_manager = null)
+	public function __construct(\phpbb\db\driver\driver_interface $db, \phpbb\notification\manager $notification_manager, \phpbb\user $user, $ads_table, $ad_locations_table, $ad_group_table)
 	{
 		$this->db = $db;
-		$this->user = $user;
 		$this->notification_manager = $notification_manager;
+		$this->user = $user;
 		$this->ads_table = $ads_table;
 		$this->ad_locations_table = $ad_locations_table;
 		$this->ad_group_table = $ad_group_table;
@@ -275,18 +275,14 @@ class manager
 	public function disable_expired_ads()
 	{
 		$expiration_time = $this->get_expiration_time();
-		$expired_ads = array();
-		if ($this->notification_manager)
-		{
-			$sql = 'SELECT ad_id, ad_name, ad_owner
-				FROM ' . $this->ads_table . '
-				WHERE ad_enabled = 1
-					AND ad_end_date > 0
-					AND ad_end_date < ' . $expiration_time;
-			$result = $this->db->sql_query($sql);
-			$expired_ads = $this->db->sql_fetchrowset($result);
-			$this->db->sql_freeresult($result);
-		}
+		$sql = 'SELECT ad_id, ad_name, ad_owner
+			FROM ' . $this->ads_table . '
+			WHERE ad_enabled = 1
+				AND ad_end_date > 0
+				AND ad_end_date < ' . $expiration_time;
+		$result = $this->db->sql_query($sql);
+		$expired_ads = $this->db->sql_fetchrowset($result);
+		$this->db->sql_freeresult($result);
 
 		$sql = 'UPDATE ' . $this->ads_table . '
 			SET ad_enabled = 0
@@ -315,7 +311,7 @@ class manager
 	 */
 	protected function notify_ad_disabled($ad)
 	{
-		if (empty($ad['ad_owner']) || !$this->notification_manager)
+		if (empty($ad['ad_owner']))
 		{
 			return;
 		}
