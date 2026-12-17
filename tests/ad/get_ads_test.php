@@ -95,6 +95,7 @@ class get_ads_test extends ad_base
 
 		$manager = new \phpbb\ads\ad\manager(
 			$db,
+			$this->createMock(\phpbb\notification\manager::class),
 			$this->user,
 			$this->ads_table,
 			$this->ad_locations_table,

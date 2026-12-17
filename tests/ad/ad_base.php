@@ -73,6 +73,10 @@ class ad_base extends phpbb_database_test_case
 	 */
 	public function get_manager(): manager
 	{
-		return new manager($this->db, $this->user, $this->ads_table, $this->ad_locations_table, $this->ad_group_table);
+		$notifications = $this->createMock(\phpbb\notification\manager::class);
+		$notifications->method('get_method_class')->with('notification.method.email')
+			->willReturn($this->createMock(\phpbb\notification\method\method_interface::class));
+
+		return new manager($this->db, $notifications, $this->user, $this->ads_table, $this->ad_locations_table, $this->ad_group_table);
 	}
 }

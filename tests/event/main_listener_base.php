@@ -18,6 +18,7 @@ use phpbb\config\config;
 use phpbb\controller\helper as controller_helper;
 use phpbb\language\language;
 use phpbb\language\language_file_loader;
+use phpbb\notification\manager as notification_manager;
 use phpbb\request\request;
 use phpbb\template\context;
 use phpbb\template\template;
@@ -155,7 +156,14 @@ class main_listener_base extends phpbb_database_test_case
 			->getMock();
 		$this->user = $user;
 		$this->config = new config(array('phpbb_ads_adblocker_message' => '0'));
-		$this->manager = new ad_manager($this->new_dbal(), $this->user, $this->ads_table, $this->ad_locations_table, $this->ad_group_table);
+		$this->manager = new ad_manager(
+			$this->new_dbal(),
+			$this->createMock(notification_manager::class),
+			$this->user,
+			$this->ads_table,
+			$this->ad_locations_table,
+			$this->ad_group_table
+		);
 		$this->location_manager = new location_manager($location_types);
 		$this->controller_helper = $this->getMockBuilder(controller_helper::class)
 			->disableOriginalConstructor()
