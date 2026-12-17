@@ -121,7 +121,7 @@ class tracking_test extends ad_base
 	}
 
 	/**
-	 * Expiration sweep disables multiple ads with one update query.
+	 * Expiration sweep fetches and disables multiple ads with two queries.
 	 */
 	public function test_expiration_sweep_uses_single_update()
 	{
@@ -130,7 +130,7 @@ class tracking_test extends ad_base
 
 		$query_count = $this->db->sql_num_queries();
 		self::assertEquals(2, $manager->disable_expired_ads());
-		self::assertEquals(1, $this->db->sql_num_queries() - $query_count);
+		self::assertEquals(2, $this->db->sql_num_queries() - $query_count);
 		self::assertEquals(0, $manager->get_ad(1)['ad_enabled']);
 		self::assertEquals(0, $manager->get_ad(3)['ad_enabled']);
 	}
@@ -184,11 +184,11 @@ class tracking_test extends ad_base
 	{
 		return new \phpbb\ads\ad\manager(
 			$this->db,
+			$notifications,
 			$this->user,
 			$this->ads_table,
 			$this->ad_locations_table,
-			$this->ad_group_table,
-			$notifications
+			$this->ad_group_table
 		);
 	}
 
